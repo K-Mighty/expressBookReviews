@@ -85,10 +85,10 @@ public_users.get('/author/:author', async function (req, res) {
           resolve(matchedBooks);
         } else {
             reject(new Error(`Book authored by ${authorName} not found.`))
-            return res.send(`Book authored by ${author} not found.\n`);
         }
-    });
-};
+      });
+    };
+
     const matchedBooks = await getBooksByAuthor(author);
     return res.send(JSON.stringify(matchedBooks, null, 4) + "\n");
   } catch (err) {
@@ -97,20 +97,32 @@ public_users.get('/author/:author', async function (req, res) {
 });
 
 // Get all books based on title
-public_users.get('/title/:title',function (req, res) {
+public_users.get('/title/:title', async function (req, res) {
   const title = req.params.title;
-  let matchedBooks = {}
 
-  for (let key in books) {
-    if (books[key]["title"].toLowerCase() === title.toLowerCase()) {
-      matchedBooks[key] = books[key];
-    }
-  }
+  try {
+    const getBooksByTitle = (bookTitle) => {
+      return new Promise((resolve, reject) => {
+        const matchedBooks = {};
+        
+        for (let key in books) {
+          if (books[key]["title"].toLowerCase() === title.toLowerCase()) {
+            matchedBooks[key] = books[key];
+          }
+        }
 
-  if (Object.keys(matchedBooks).length > 0) {
+        if (Object.keys(matchedBooks).length > 0) {
+          resolve(matchedBooks);
+        } else {
+            reject(new Error(`Book titled ${bookTitle} not found.`));
+        }
+      });
+    };
+
+    const matchedBooks = await getBooksByTitle(title);
     return res.send(JSON.stringify(matchedBooks, null, 4) + '\n');
-  } else {
-    return res.send(`Unable to locate book with title: ${title}.\n`);
+  } catch (err) {
+    res.status(404).send(`${err.message}`);
   }
 });
 
