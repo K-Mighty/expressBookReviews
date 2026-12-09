@@ -21,9 +21,26 @@ public_users.post("/register", (req,res) => {
 });
 
 // Get the book list available in the shop
-public_users.get('/',function (req, res) {
+public_users.get('/', async function (req, res) {
   // GET request to retrieve all books
-  return res.send(JSON.stringify(books, null, 4) + '\n');
+  try {
+    const getBooks = () => {
+        return new Promise((resolve, reject) => {
+            if (books) {
+                resolve(books);
+            } else {
+                reject(new Error("Book list unavailable."));
+            }
+        });
+    };
+
+    const bookList = await getBooks();
+
+    return res.send(JSON.stringify(bookList, null, 4) + '\n');
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+
 });
 
 // Get book details based on ISBN
