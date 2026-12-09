@@ -44,9 +44,26 @@ public_users.get('/', async function (req, res) {
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
+public_users.get('/isbn/:isbn', async function (req, res) {
   const isbn = req.params.isbn;
-  return res.send(JSON.stringify(books[isbn], null, 4) + '\n');
+
+  try {
+    const getBookByISBN = (bookISBN) => {
+      return new Promise((resolve, reject) => {
+        const book = books[bookISBN];
+        if (book) {
+          resolve(book);
+        } else {
+          reject(new Error(`Book with ISBN #${bookISBN} not found.`));
+        }
+      });
+    };
+
+    const book = await getBookByISBN(isbn);
+    return res.send(JSON.stringify(book, null, 4) + '\n');
+  } catch (err) {
+    res.status(404).json({ message: err.message });
+  }
  });
   
 // Get book details based on author
