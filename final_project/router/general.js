@@ -67,20 +67,32 @@ public_users.get('/isbn/:isbn', async function (req, res) {
  });
   
 // Get book details based on author
-public_users.get('/author/:author',function (req, res) {
+public_users.get('/author/:author', async function (req, res) {
   const author = req.params.author;
-  let matchedBooks = {};
 
-  for (let book in books) {
-    if (books[book]["author"].toLowerCase() === author.toLowerCase()) {
-        matchedBooks[book] = books[book];
-    }
-  }
+  try {
+    const getBooksByAuthor = (authorName) => {
+      return new Promise((resolve, reject) => {
+        const matchedBooks = {};
 
-  if (Object.keys(matchedBooks).length > 0) {
+        for (let key in books) {
+          if (books[key]["author"].toLowerCase() === author.toLowerCase()) {
+            matchedBooks[key] = books[key];
+          }
+        }
+
+        if (Object.keys(matchedBooks).length > 0) {
+          resolve(matchedBooks);
+        } else {
+            reject(new Error(`Book authored by ${authorName} not found.`))
+            return res.send(`Book authored by ${author} not found.\n`);
+        }
+    });
+};
+    const matchedBooks = await getBooksByAuthor(author);
     return res.send(JSON.stringify(matchedBooks, null, 4) + "\n");
-  } else {
-    return res.send(`Book authored by ${author} not found.\n`);
+  } catch (err) {
+    res.status(404).send(`${err.message}\n`);
   }
 });
 
