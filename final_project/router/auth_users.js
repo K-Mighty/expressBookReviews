@@ -64,11 +64,11 @@ regd_users.put("/auth/review/:isbn", (req, res) => {
     const user = req.session.authorization["username"];
 
     if (!user) {
-        return res.status(401).json({ message: "Username not found in session." });
+      return res.status(401).json({ message: "Username not found in session." });
     }
 
     if (!books[isbn]) {
-        return res.status(404).json({ message: `Book with ISBN #${isbn} not found.` });
+      return res.status(404).json({ message: `Book with ISBN #${isbn} not found.` });
     }
 
     books[isbn].reviews[user] = review;
@@ -79,6 +79,32 @@ regd_users.put("/auth/review/:isbn", (req, res) => {
     });
   }
   return res.status(404).json({ message: `Unauthorized access. Please login to continue.` });
+});
+
+// Delete a book review
+regd_users.delete("/auth/review/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+
+  if (req.session.authorization) {
+    const user = req.session.authorization["username"];
+
+    if (!user) {
+      return res.status(401).json({ message: "Username not found in session." });
+    }
+  
+    if (!books[isbn]) {
+      return res.status(404).json({ message: `Book with ISBN #${isbn} not found.` });
+    }
+
+    delete books[isbn].reviews[user];
+    
+    return res.status(200).json({
+      message: `Review for book with ISBN #${isbn} has been deleted by ${user}.`,
+      reviews: books[isbn].reviews
+    });
+  }
+
+  return res.status(404).json({ message: `Unauthorized access. Please login to continue.` });  
 });
 
 module.exports.authenticated = regd_users;
